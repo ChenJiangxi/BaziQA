@@ -15,11 +15,11 @@ sys.path.insert(0, os.path.join(ROOT, 'eval'))
 from score import dropped, trimmed  # noqa: E402
 
 ARMS = {
-    'gpt6_bazi_thick': 'GPT-6 八字厚', 'gpt6_bazi_thin': 'GPT-6 八字薄', 'gpt6_ziwei_thick': 'GPT-6 紫微厚',
-    'gpt6_ziwei_thin': 'GPT-6 紫微薄', 'gpt6_combined': 'GPT-6 合推',
-    'opus55_bazi_thick': 'Opus 八字厚', 'opus55_ziwei_thick': 'Opus 紫微厚', 'opus55_ziwei_halfthick': 'Opus 紫微半厚',
+    'gpt6_bazi_thick': 'GPT-6 八字厚盘', 'gpt6_bazi_thin': 'GPT-6 八字薄盘', 'gpt6_ziwei_thick': 'GPT-6 紫微厚盘',
+    'gpt6_ziwei_thin': 'GPT-6 紫微薄盘', 'gpt6_combined': 'GPT-6 合推',
+    'opus55_bazi_thick': 'Opus 八字厚盘', 'opus55_ziwei_thick': 'Opus 紫微厚盘', 'opus55_ziwei_halfthick': 'Opus 紫微半厚盘',
     'opus55_combined': 'Opus 合推', 'opus55_baseline': 'Opus 公开基线',
-    'kimi_k31pro_bazi_thick': 'Kimi 八字厚', 'kimi_k31pro_combined': 'Kimi 合推',
+    'kimi_k31pro_bazi_thick': 'Kimi 八字厚盘', 'kimi_k31pro_combined': 'Kimi 合推',
 }
 MODEL_OF = {a: a.split('_')[0] for a in ARMS}
 # champion totals and the contest's own trimmed scores (README table); only editions with an archived source

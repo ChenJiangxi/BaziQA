@@ -22,14 +22,14 @@ ARMS = [
     ('gpt6_bazi_thin', 'GPT-6', '八字薄盘'),
     ('gpt6_ziwei_thick', 'GPT-6', '紫微厚盘'),
     ('gpt6_ziwei_thin', 'GPT-6', '紫微薄盘'),
-    ('gpt6_combined', 'GPT-6', '八字+紫微合推'),
-    ('opus55_bazi_thick', 'Claude Opus 5.5', '八字厚盘'),
-    ('opus55_ziwei_thick', 'Claude Opus 5.5', '紫微厚盘'),
-    ('opus55_ziwei_halfthick', 'Claude Opus 5.5', '紫微半厚盘'),
-    ('opus55_combined', 'Claude Opus 5.5', '八字+紫微合推'),
-    ('opus55_baseline', 'Claude Opus 5.5', '公开基线（eval/run_baseline.py）'),
-    ('kimi_k31pro_bazi_thick', 'Kimi K3.1 Pro', '八字厚盘'),
-    ('kimi_k31pro_combined', 'Kimi K3.1 Pro', '八字+紫微合推'),
+    ('gpt6_combined', 'GPT-6', '合推'),
+    ('opus55_bazi_thick', 'Opus', '八字厚盘'),
+    ('opus55_ziwei_thick', 'Opus', '紫微厚盘'),
+    ('opus55_ziwei_halfthick', 'Opus', '紫微半厚盘'),
+    ('opus55_combined', 'Opus', '合推'),
+    ('opus55_baseline', 'Opus', '公开基线'),
+    ('kimi_k31pro_bazi_thick', 'Kimi', '八字厚盘'),
+    ('kimi_k31pro_combined', 'Kimi', '合推'),
 ]
 # champion totals with an archived source (README table); 2013, 2014, 2017, 2021, 2025 excluded
 CHAMP = {2010: 6, 2011: 8, 2012: 8, 2015: 15, 2016: 23, 2018: 19, 2019: 20, 2020: 17,
@@ -95,6 +95,14 @@ def pp(x):
     return f'{x:+.1f}'
 
 
+print('## 正文总表\n')
+Y12 = sorted(CHAMP)
+C12 = 100 * sum(CHAMP[y] for y in Y12) / sum(n_year[y] for y in Y12)
+print('| 组 | 主榜 2021–2026（240 题） | 全量 2010–2026（555 题） | 比冠军低（有存档的 12 届） |')
+print('|---|---:|---:|---:|')
+for arm, model, inp in sorted(ARMS, key=lambda a: -mean_pct(a[0], C8)):
+    print(f'| {model} {inp} | {mean_pct(arm, C8):.1f}% | {mean_pct(arm, FULL):.1f}% | {C12 - mean_pct(arm, Y12):.1f} 个百分点 |')
+print()
 print('## 总表\n')
 print('| 模型 | 输入 | 主榜 2021–2026 三轮平均 | 与基线差（95% 置信区间） | 全量 按年宏平均 | 全量 三轮平均 | 与基线差（95% 置信区间） | 全量 每届择优 | 空答（共 1665 个答案） |')
 print('|---|---|---:|---|---:|---:|---|---:|---:|')
@@ -118,7 +126,7 @@ for arm, model, inp in ARMS:
     m4 = sum(sum(year_runs(arm, y)) for y in Y4) / 3
     print(f'| {model} | {inp} | {100 * m12 / N12:.1f}% | {100 * best(arm, Y12) / N12:.1f}% | {100 * m4 / N4:.1f}% | {100 * best(arm, Y4) / N4:.1f}% |')
 print('\n## 逐届三轮平均\n')
-SHORT = {'GPT-6': 'GPT-6', 'Claude Opus 5.5': 'Opus', 'Kimi K3.1 Pro': 'Kimi'}
+SHORT = {'GPT-6': 'GPT-6', 'Opus': 'Opus', 'Kimi': 'Kimi'}
 print('| 年份 | 题数 | 冠军 | ' + ' | '.join(SHORT[m] + ' ' + i.replace('盘', '').replace('（eval/run_baseline.py）', '').replace('八字+紫微', '') for _, m, i in ARMS) + ' |')
 print('|---|---:|---:|' + '---:|' * len(ARMS))
 for y in FULL:

@@ -24,7 +24,7 @@ THEMES = {
     'dark': dict(surface='#1a1a19', text='#ffffff', muted='#c3c2b7', grid='#383835',
                  gpt6='#3987e5', opus55='#d95926', kimi='#199e70', agg='#c3c2b7', champ='#9085e9'),
 }
-MODEL_NAME = {'gpt6': 'GPT-6', 'opus55': 'Opus 5.5', 'kimi': 'Kimi K3.1 Pro'}
+MODEL_NAME = {'gpt6': 'GPT-6', 'opus55': 'Opus', 'kimi': 'Kimi'}
 plt.rcParams['font.family'] = ['PingFang SC', 'Hiragino Sans GB', 'Heiti SC', 'Noto Sans CJK SC', 'Arial Unicode MS']
 plt.rcParams['axes.unicode_minus'] = False
 BASE = 'opus55_bazi_thick'
@@ -84,15 +84,15 @@ def fig_overall(mode):
     frame(fig, list(axes), c, '和 Opus 八字厚盘相比，各组的差距都在几个百分点以内',
           '点为三轮平均之差，横线为 95% 置信区间（按命例重抽样）。这套题要差到全量约 5 个、主榜约 8 个百分点，才有八成把握测出')
     model_legend(axes[1], c)
-    fig.subplots_adjust(left=0.13, right=0.98, top=0.8, bottom=0.11, wspace=0.08)
+    fig.subplots_adjust(left=0.15, right=0.98, top=0.8, bottom=0.11, wspace=0.08)
     save(fig, 'fig1_overall', mode, c)
 
 
 def fig_setter(mode):
     c = THEMES[mode]
-    pairs = [('gpt6_ziwei_thick', 'gpt6_bazi_thick', 'GPT-6：紫微厚 − 八字厚'), ('opus55_ziwei_thick', 'opus55_bazi_thick', 'Opus：紫微厚 − 八字厚'),
-             ('gpt6_combined', 'gpt6_bazi_thick', 'GPT-6：合推 − 八字厚'), ('opus55_combined', 'opus55_bazi_thick', 'Opus：合推 − 八字厚'),
-             ('kimi_k31pro_combined', 'kimi_k31pro_bazi_thick', 'Kimi：合推 − 八字厚')]
+    pairs = [('gpt6_ziwei_thick', 'gpt6_bazi_thick', 'GPT-6：紫微厚盘 − 八字厚盘'), ('opus55_ziwei_thick', 'opus55_bazi_thick', 'Opus：紫微厚盘 − 八字厚盘'),
+             ('gpt6_combined', 'gpt6_bazi_thick', 'GPT-6：合推 − 八字厚盘'), ('opus55_combined', 'opus55_bazi_thick', 'Opus：合推 − 八字厚盘'),
+             ('kimi_k31pro_combined', 'kimi_k31pro_bazi_thick', 'Kimi：合推 − 八字厚盘')]
     zw = [q for q in QIDS if Q[q]['method'] == '紫微']
     bz = [q for q in QIDS if Q[q]['method'] == '八字']
     fig, axes = plt.subplots(1, 2, figsize=(10, 3.9), sharey=True)
@@ -104,7 +104,7 @@ def fig_setter(mode):
     frame(fig, list(axes), c, '换成或加上紫微盘：两类题上的变化大多在误差以内',
           '点为三轮平均之差，横线为 95% 置信区间（按命例重抽样，未做多重比较校正）。紫微老师的题只有 130 道，几个百分点的差别测不出来')
     model_legend(axes[1], c, loc='lower left')
-    fig.subplots_adjust(left=0.2, right=0.98, top=0.73, bottom=0.15, wspace=0.08)
+    fig.subplots_adjust(left=0.22, right=0.98, top=0.73, bottom=0.15, wspace=0.08)
     save(fig, 'fig2_setter', mode, c)
 
 
@@ -156,7 +156,7 @@ def fig_consistency(mode):
     model_legend(ax, c, extra=extra)
     frame(fig, ax, c, '三轮一致的题正确率更高',
           '12 组都是如此，合计 44.2% 对 30.9%。只保留三轮一致的题，各组保留 56%–72% 的题，正确率提高 2.5–6.4 个百分点')
-    fig.subplots_adjust(left=0.13, right=0.98, top=0.82, bottom=0.11)
+    fig.subplots_adjust(left=0.15, right=0.98, top=0.82, bottom=0.11)
     save(fig, 'fig4_consistency', mode, c)
 
 
@@ -237,7 +237,7 @@ def fig_length(mode):
     model_legend(ax, c)
     frame(fig, ax, c, '模型偏爱更长、更具体的选项',
           f'{len(qs)} 道有唯一最长选项的题。最长选项是正确答案的比例和随机差不多，12 组却都更常选它')
-    fig.subplots_adjust(left=0.13, right=0.98, top=0.82, bottom=0.11)
+    fig.subplots_adjust(left=0.15, right=0.98, top=0.82, bottom=0.11)
     save(fig, 'fig7_length', mode, c)
 
 
