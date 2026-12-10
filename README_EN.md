@@ -60,7 +60,7 @@ python eval/score.py preds.jsonl --years 2026     # score only the years you ran
 
 ## Model results (v2.3.0, December 2026)
 
-GPT-6, Claude Opus 5.5 and Kimi K3.1 Pro on all 555 questions, three runs per setting; the table shows the mean of the three runs. Per-edition scores, the comparison with champions, the full setup and every prediction file are in [`results/v2.3.0/`](results/v2.3.0/) (in Chinese; the tables are rebuilt by `results/v2.3.0/tables.py`).
+GPT-6, Claude Opus 5.5 and Kimi K3.1 Pro on all 555 questions, three runs per setting; the table shows the mean of the three runs. The full analysis is in the [technical report](results/v2.3.0/technical_report.md) (in Chinese, with an English abstract). Every prediction file, and the exact prompts and charts sent to the models for each birth record, are in [`results/v2.3.0/`](results/v2.3.0/); all tables are rebuilt from them by `tables.py` and `analysis.py`.
 
 | Model | Input | Main track 2021–2026 (240 Q) | Full 2010–2026 (555 Q), macro average | Full, all answers pooled |
 |---|---|---:|---:|---:|
