@@ -58,6 +58,32 @@ python eval/run_baseline.py --files contest8_2026 --model <model> --base-url <ur
 python eval/score.py preds.jsonl --years 2026     # score only the years you ran
 ```
 
+## Model results (v2.3.0, December 2026)
+
+GPT-6, Claude Opus 5.5 and Kimi K3.1 Pro on all 555 questions, three runs per setting; the table shows the mean of the three runs. Per-edition scores, the comparison with champions, the full setup and every prediction file are in [`results/v2.3.0/`](results/v2.3.0/) (in Chinese; the tables are rebuilt by `results/v2.3.0/tables.py`).
+
+| Model | Input | Main track 2021–2026 (240 Q) | Full 2010–2026 (555 Q), macro average | Full, all answers pooled |
+|---|---|---:|---:|---:|
+| Claude Opus 5.5 | BaZi + Zi Wei, rich charts | 46.9% | 37.9% | 40.4% |
+| Claude Opus 5.5 | Zi Wei, rich chart | 46.7% | 37.2% | 39.1% |
+| GPT-6 | BaZi, rich chart | 45.6% | 39.7% | 42.0% |
+| Claude Opus 5.5 | Zi Wei, medium chart | 45.4% | 36.3% | 38.7% |
+| GPT-6 | BaZi, plain chart | 44.7% | 39.1% | 41.4% |
+| Claude Opus 5.5 | BaZi, rich chart | 44.3% | 38.2% | 39.8% |
+| Kimi K3.1 Pro | BaZi + Zi Wei, rich charts | 43.3% | 34.2% | 37.5% |
+| GPT-6 | BaZi + Zi Wei, rich charts | 42.6% | 39.1% | 41.6% |
+| GPT-6 | Zi Wei, plain chart | 41.9% | 37.7% | 39.3% |
+| Kimi K3.1 Pro | BaZi, rich chart | 41.9% | 35.9% | 37.6% |
+| GPT-6 | Zi Wei, rich chart | 40.6% | 37.5% | 38.9% |
+| Claude Opus 5.5 | Public baseline (`eval/run_baseline.py`) | 38.8% | 35.1% | 37.5% |
+
+A rich chart adds pre-computed relations to the plain chart (BaZi: symbolic stars, clashes and combinations, luck-year triggers; Zi Wei: the four related palaces, flying transformations, patterns, decade and year charts). Except for the public baseline, each birth record is a two-turn conversation: analyse the chart, then answer all of its questions at once.
+
+- **Most gaps are within noise.** A case-level bootstrap of the difference from Opus with the BaZi rich chart crosses zero for every setting except the public baseline on the main track. The top setting changes with the track: Opus with both charts on the main track, GPT-6 with the BaZi rich chart on the full set.
+- **Adding Zi Wei, combining both charts, or pre-computing relations gave no stable gain.**
+- **Champions are still 11–13 points ahead.** Over the 12 editions with an archived champion total, the champion scored 54.8% and the best three-run mean was 44.0%; over the 4 such editions in the main track, 60.6% against 47.9%.
+- **Single runs are noisy.** Within a 40-question edition the best and worst of three runs differ by 2–4 questions on average, so report at least three runs.
+
 ## Versions
 
 Version 2 re-transcribed every question from the earliest source available (official question images and web pages first). Against the 2021–2025 data used in the paper (tag [`v1.0.0`](https://github.com/ChenJiangxi/BaziQA/tree/v1.0.0/data)), it fixes 32 wording errors that changed a question's meaning (9 of them in the correct option or the question stem) and 2 wrong birth charts (one wrong hour, one wrong gender). Answer keys were correct. Use `v1.0.0` to reproduce the paper; use the current data for new work. Details: [`sources/README.md`](sources/README.md).
