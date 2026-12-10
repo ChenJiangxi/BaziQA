@@ -191,3 +191,112 @@ for a in ARMS:
     rows.append([ARMS[a], len(lowy), '、'.join(map(str, lowy)) or '—'])
 print()
 table(['组', '三轮平均低于随机猜的届数', '哪几届'], rows, ['---', '---:', '---'])
+
+# 9 ---------------------------------------------------------------------------------------------
+print('## I. 这套题能测出多大的差别\n')
+half = {}
+for name, qs in [('主榜', [q for q in QIDS if Q[q]['year'] >= 2021]), ('全量', QIDS)]:
+    hw = [(lambda t: (t[2] - t[1]) / 2)(boot(a, 'opus55_bazi_thick', qs)) for a in ARMS if a != 'opus55_bazi_thick']
+    se = st.mean(hw) / 1.96
+    half[name] = se
+    print(f'- {name}：和基线之差的 95% 范围平均半宽 {st.mean(hw):.1f} 个百分点；'
+          f'要有八成把握测出差别，真实差距大约要到 {2.8 * se:.1f} 个百分点')
+print()
+
+# 10 --------------------------------------------------------------------------------------------
+print('## J. 模型一致选错与偏爱长选项\n')
+agree = {'对': 0, '错': 0}
+for q in QIDS:
+    c = collections.Counter(x for a in ARMS for x in ANS[a][q] if x)
+    top, k = c.most_common(1)[0]
+    if k >= 27:
+        agree['对' if top in Q[q]['key'] else '错'] += 1
+print(f'- 36 个答案里至少 27 个选同一个选项的题：选对 {agree["对"]} 题，选错 {agree["错"]} 题')
+allwrong_same = sum(1 for q in QIDS if collections.Counter(x for a in ARMS for x in ANS[a][q] if x).most_common(1)[0][1] == 36
+                    and collections.Counter(x for a in ARMS for x in ANS[a][q] if x).most_common(1)[0][0] not in Q[q]['key'])
+print(f'- 36 个答案全部选同一个错误选项：{allwrong_same} 题')
+lq, longest = length_questions()
+base = sum(bool(longest[q] & Q[q]['key']) for q in lq) / len(lq)
+print(f'- 有唯一最长选项的题 {len(lq)} 道，最长选项是正确答案的比例 {pct(base)}')
+ex = boot_stat(lambda qs: 100 * (pick_rate(list(ARMS), qs, longest) - sum(bool(longest[q] & Q[q]['key']) for q in qs) / len(qs)), lq)
+print(f'- 12 组选中最长选项的比例 {pct(pick_rate(list(ARMS), lq, longest))}，比它是正确答案的比例高 {ex[0]:.1f} 个百分点（{ex[1]:.1f} 到 {ex[2]:.1f}）')
+for m, name in [('gpt6', 'GPT-6'), ('opus55', 'Opus 5.5'), ('kimi', 'Kimi')]:
+    arms = [a for a in ARMS if MODEL_OF[a] == m]
+    print(f'  - {name}：{pct(pick_rate(arms, lq, longest))}')
+print()
+print('### 36 个答案全部选了同一个错误选项的题\n')
+rows = []
+for q in QIDS:
+    c = collections.Counter(x for a in ARMS for x in ANS[a][q] if x)
+    top, k = c.most_common(1)[0]
+    if k == 36 and top not in Q[q]['key']:
+        key = sorted(Q[q]['key'])[0]
+        rows.append([Q[q]['year'], f'`{q}`', Q[q]['text'], f'{key}. {OPTS[q][key]}', f'{top}. {OPTS[q][top]}'])
+table(['年份', '题目', '题干', '正确答案', '36 个答案都选了'], rows, ['---:', '---', '---', '---', '---'])
+
+# 11 --------------------------------------------------------------------------------------------
+print('## K. 事先定好的 12 组主要比较（全量 555 题，Holm 校正）\n')
+PRIMARY = [
+    ('预排关系', 'gpt6_bazi_thick', 'gpt6_bazi_thin'), ('预排关系', 'gpt6_ziwei_thick', 'gpt6_ziwei_thin'),
+    ('预排关系', 'opus55_ziwei_thick', 'opus55_ziwei_halfthick'),
+    ('换成紫微', 'gpt6_ziwei_thick', 'gpt6_bazi_thick'), ('换成紫微', 'opus55_ziwei_thick', 'opus55_bazi_thick'),
+    ('加上紫微', 'gpt6_combined', 'gpt6_bazi_thick'), ('加上紫微', 'opus55_combined', 'opus55_bazi_thick'),
+    ('加上紫微', 'kimi_k31pro_combined', 'kimi_k31pro_bazi_thick'),
+    ('换模型', 'gpt6_bazi_thick', 'opus55_bazi_thick'), ('换模型', 'kimi_k31pro_bazi_thick', 'opus55_bazi_thick'),
+    ('换模型', 'gpt6_bazi_thick', 'kimi_k31pro_bazi_thick'),
+    ('作答流程', 'opus55_bazi_thick', 'opus55_baseline'),
+]
+res = [boot_p(a, b, QIDS) for _, a, b in PRIMARY]
+adj = holm([r[3] for r in res])
+table(['比较的是', '对比', '差（百分点）', '95% 置信区间', 'p 值', 'Holm 校正后'],
+      [[k, f'{ARMS[a]} − {ARMS[b]}', f'{r[0]:+.1f}', f'{r[1]:+.1f} 到 {r[2]:+.1f}', f'{r[3]:.3f}', f'{h:.3f}']
+       for (k, a, b), r, h in zip(PRIMARY, res, adj)], ['---', '---', '---:', '---', '---:', '---:'])
+
+# 12 --------------------------------------------------------------------------------------------
+print('## L. 作答流程的差距按年份拆开（Opus 八字厚 − Opus 公开基线）\n')
+print('八字提示词是早期在 2021–2025 年的题上挑出来的；2010–2020 和 2026 年没有参与挑选。\n')
+rows = []
+for name, lo, hi in [('2010–2020', 2010, 2020), ('2021–2025', 2021, 2025), ('2026', 2026, 2026)]:
+    qs = [q for q in QIDS if lo <= Q[q]['year'] <= hi]
+    r = boot_p('opus55_bazi_thick', 'opus55_baseline', qs)
+    rows.append([name, len(qs), f'{r[0]:+.1f}', f'{r[1]:+.1f} 到 {r[2]:+.1f}'])
+table(['年份', '题数', '差（百分点）', '95% 置信区间'], rows, ['---', '---:', '---:', '---'])
+
+# 13 --------------------------------------------------------------------------------------------
+print('## M. 答案来源：官方答案和转载答案\n')
+src = {}
+for f in sorted(glob.glob(os.path.join(ROOT, 'data', 'hkjfma_*.json')) + glob.glob(os.path.join(ROOT, 'data', 'contest8_*.json'))):
+    d = json.load(open(f, encoding='utf-8'))
+    for p in d[1:]:
+        for q in p['questions']:
+            src[q['question_id']] = d[0].get('answer_source', 'official')
+off = [q for q in QIDS if src[q] == 'official']
+sec = [q for q in QIDS if src[q] != 'official']
+table(['组', f'官方答案（{len(off)} 题）', f'转载答案（{len(sec)} 题）'], [[ARMS[a], pct(mean(a, off)), pct(mean(a, sec))] for a in ARMS])
+cw = [q for q in QIDS if (lambda c: c.most_common(1)[0][1] >= 27 and c.most_common(1)[0][0] not in Q[q]['key'])(
+    collections.Counter(x for a in ARMS for x in ANS[a][q] if x))]
+print(f'- 至少 27 个答案一致选错的 {len(cw)} 题里，转载答案的题 {sum(src[q] != "official" for q in cw)} 道'
+      f'（{pct(sum(src[q] != "official" for q in cw) / len(cw))}；转载答案占全部题目的 {pct(len(sec) / len(QIDS))}）\n')
+
+# 14 --------------------------------------------------------------------------------------------
+print('## N. 只保留三轮一致的题：保留比例和正确率\n')
+rows = []
+for a in ARMS:
+    same = [q for q in QIDS if len(set(ANS[a][q])) == 1 and ANS[a][q][0]]
+    rows.append([ARMS[a], pct(mean(a, QIDS)), pct(len(same) / len(QIDS)), pct(mean(a, same))])
+table(['组', '全部题', '保留的题占比', '保留的题的正确率'], rows)
+
+# 15 --------------------------------------------------------------------------------------------
+print('## O. 参照线\n')
+keys = collections.Counter(sorted(Q[q]['key'])[0] for q in QIDS)
+best_letter, nk = keys.most_common(1)[0]
+print(f'- 随机猜：{pct(chance)}（按每题选项数）')
+print(f'- 每题都选同一个字母：最好的是 {best_letter}，{nk}/{len(QIDS)} = {pct(nk / len(QIDS))}；正确答案的字母分布 '
+      + '、'.join(f'{k} {v}' for k, v in sorted(keys.items())))
+import math  # noqa: E402
+corr = st.correlation([champ_y[y] for y in cy], [model_y[y] for y in cy])
+z, se = math.atanh(corr), 1 / math.sqrt(len(cy) - 3)
+print(f'- 冠军与 12 组平均的相关系数 {corr:.2f}，95% 置信区间 {math.tanh(z - 1.96 * se):.2f} 到 {math.tanh(z + 1.96 * se):.2f}（只有 {len(cy)} 届，说明不了什么）')
+q26 = [q for q in QIDS if Q[q]['year'] == 2026]
+print(f'- 2026 年（题目 2026-07-08 公布，答案 2026-08-08 公布）：冠军 {pct(CHAMP[2026] / len(q26))}，'
+      f'12 组 {pct(min(mean(a, q26) for a in ARMS))} 到 {pct(max(mean(a, q26) for a in ARMS))}')

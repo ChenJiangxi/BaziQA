@@ -79,10 +79,10 @@ GPT-6, Claude Opus 5.5 and Kimi K3.1 Pro on all 555 questions, three runs per se
 
 A rich chart adds pre-computed relations to the plain chart (BaZi: symbolic stars, clashes and combinations, luck-year triggers; Zi Wei: the four related palaces, flying transformations, patterns, decade and year charts). Except for the public baseline, each birth record is a two-turn conversation: analyse the chart, then answer all of its questions at once.
 
-- **Most gaps are within noise.** A case-level bootstrap of the difference from Opus with the BaZi rich chart crosses zero for every setting except the public baseline on the main track. The top setting changes with the track: Opus with both charts on the main track, GPT-6 with the BaZi rich chart on the full set.
-- **Adding Zi Wei, combining both charts, or pre-computing relations gave no stable gain.**
-- **Champions are still 11–13 points ahead.** Over the 12 editions with an archived champion total, the champion scored 54.8% and the best three-run mean was 44.0%; over the 4 such editions in the main track, 60.6% against 47.9%.
-- **Single runs are noisy.** Within a 40-question edition the best and worst of three runs differ by 2–4 questions on average, so report at least three runs.
+- **The benchmark cannot rank the settings.** None of 12 pre-specified comparisons survives Holm correction; a difference needs to be about 5 points on the full set (8 on the main track) to be detected with 80% power.
+- **More chart information gave no stable gain.** Pre-computed relations or adding Zi Wei did not help; the two-turn protocol's lead over the public baseline appears only in the years used to select its prompt.
+- **Champions are about 11 points ahead**: 54.8% against the best setting's 44.0% over the 12 editions with an archived champion total.
+- **Models favour longer, more specific options**, and the settings tend to fail on the same questions.
 
 ## Versions
 

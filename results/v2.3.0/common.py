@@ -112,3 +112,69 @@ def table(head, rows, align=None):
     print()
 
 
+
+
+# ---- option texts, the length bias and the detectable difference (added for the error analysis) ----
+OPTS = {}
+for f in sorted(glob.glob(os.path.join(ROOT, 'data', 'hkjfma_*.json')) + glob.glob(os.path.join(ROOT, 'data', 'contest8_*.json'))):
+    for p in json.load(open(f, encoding='utf-8'))[1:]:
+        for q in p['questions']:
+            OPTS[q['question_id']] = {o.strip()[0].upper(): o.split('.', 1)[1].strip() for o in q['options']}
+
+
+def length_questions():
+    """Questions with a single longest option (by characters), and that option's letter."""
+    longest = {}
+    for q in QIDS:
+        lens = {k: len(v) for k, v in OPTS[q].items()}
+        top = [k for k, v in lens.items() if v == max(lens.values())]
+        if len(top) == 1:
+            longest[q] = {top[0]}
+    return sorted(longest), longest
+
+
+def pick_rate(arms, qs, longest):
+    """Mean share, over questions, of the arms' non-blank answers that chose the longest option."""
+    tot = 0.0
+    for q in qs:
+        xs = [x for a in arms for x in ANS[a][q] if x]
+        tot += sum(x in longest[q] for x in xs) / len(xs) if xs else 0
+    return tot / len(qs)
+
+
+def boot_stat(fn, qs, B=4000):
+    """Chart bootstrap of a statistic fn(question list) -> number; middle 95%."""
+    by = collections.defaultdict(list)
+    for q in qs:
+        by[Q[q]['chart']].append(q)
+    cases = sorted(by)
+    rnd = random.Random(20261210)
+    out = sorted(fn([q for c in (rnd.choice(cases) for _ in cases) for q in by[c]]) for _ in range(B))
+    return fn(qs), out[int(0.025 * B)], out[int(0.975 * B) - 1]
+
+
+def boot_p(a, b, qs, B=4000):
+    """Like boot(), plus a two-sided bootstrap p-value for 'no difference'."""
+    by = collections.defaultdict(list)
+    for q in qs:
+        by[Q[q]['chart']].append(q)
+    cases = sorted(by)
+    diff = {q: SCORE[a][q] - SCORE[b][q] for q in qs}
+    rnd = random.Random(20261210)
+    out = []
+    for _ in range(B):
+        pick = [rnd.choice(cases) for _ in cases]
+        out.append(100 * sum(diff[q] for c in pick for q in by[c]) / sum(len(by[c]) for c in pick))
+    out.sort()
+    p = min(1.0, 2 * min(sum(x <= 0 for x in out), sum(x >= 0 for x in out)) / B)
+    return 100 * sum(diff.values()) / len(qs), out[int(0.025 * B)], out[int(0.975 * B) - 1], p
+
+
+def holm(ps):
+    """Holm-adjusted p-values, same order as the input."""
+    order = sorted(range(len(ps)), key=lambda i: ps[i])
+    adj, run = [0.0] * len(ps), 0.0
+    for rank, i in enumerate(order):
+        run = max(run, min(1.0, (len(ps) - rank) * ps[i]))
+        adj[i] = run
+    return adj
